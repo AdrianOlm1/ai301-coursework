@@ -58,21 +58,17 @@ one in the week it belongs to.
 
 I installed the scout over my unit 1 issue-select skill, wrote four `gh search issues` queries from my fit profile (Rust, JavaScript, Python + SQL, Rust + SQL) and five ranking rules, and ran one scan that graded five issues: four accepted and one rejected. It fell short in that two of the four accepts, hoops#8 and crowsnest#4, were repos with 0 stars created within the past week, which my `repo-in-use` check passed because it only looked at recent pushes, and my "most recently updated first" tie-break is what put them in the top five. I added a 5-star minimum to `repo-in-use` (20 would have rejected the scan's best candidate, sysknife, which has 16 stars) and a tie-break that prefers maintainer-filed issues, then re-graded the two cases directly: hoops#8 is now rejected and sysknife#633 is still accepted, and my two lowest-star unit 1 accepts still agree with gold. I did not re-run the full scan, so the new tie-break and my `pathreview` filter are untested.
 
-**Unit 6: [one line on the tool work]**
+**Unit 6: a voice guard hook and a repo memory file, plus a scope patch for the scout**
 
-[2-4 sentences: the voice-guard, the repo-memory file. What broke or
-fell short, and what changed because of it. "Nothing broke" counts when
-it is true - say how you know.]
+I installed the voice guard as a global hook, added an Upstream section to my voice guide (one rule each for claims, questions and pings, with wrong and right examples), wrote a `CLAUDE.local.md` memory file for my Path Review clone, and gave repro-check and plan-check the scopes for real repos. The wiring test did not go as written: run through Claude in headless mode, the permission system stopped the command before the hook did, and only `--debug hooks` showed that the guard really stops a `gh issue comment --help` sent through the Bash tool (it logged the stop at 22:47). It also showed a gap: Claude tried the PowerShell tool first, my hook only matches the Bash tool, and the guard script ignores any other tool name (I fed it a PowerShell call and it exited 0), so a comment sent through the PowerShell tool would not be checked. I left the staff hook as shipped, because the install says I write no code, and recorded the gap here; I also had to restore my repro-check skill from my course repo first, since I built it on a different machine.
 
-**Unit 7: [one line on the tool work]**
+**Unit 7: the ship-gate and a manifest of the repo's own four checks**
 
-[2-4 sentences: the ship-gate and your gate manifest. What it produced
-on your real branch, what fought you, what changed because of it.]
+I installed the ship-gate and wrote a manifest of four checks taken from the repo's own CI and CONTRIBUTING (ruff, black, mypy and the unit tests), with the integration tests (none exist yet) and the frontend job excluded under a dated reason. My first run stopped with "the claude CLI is not on PATH", because Python on Windows cannot start `claude.cmd` by its bare name; I fixed that with a small launcher script instead of editing the gate, and the second run said `PASS`: the four repo checks were ok and my pr-precheck passed all seven checks on my branch. It also made two notes that are not checks: three other PRs target the same issue, which its scope file calls a real cost, and my manifest said CI had passed while my draft said it had not yet run. I ran it after PR #223 was already open, so it confirmed the PR and did not gate it, and I only tested the hook itself with `gh pr create --help`, where it stopped as expected.
 
-**Unit 8: [one line on the tool work]**
+**Unit 8: the PR monitor and a playbook built from the repo's real reply history**
 
-[2-4 sentences: the PR-monitor and your playbook. What it read, what it
-drafted, what you did with the draft.]
+I installed the PR monitor and wrote my playbook from this repo's real numbers: 215 PRs, none merged, 191 of the 206 open ones with no reply from anyone but their author (a median wait of 48 days), and the only replies an automated Copilot reviewer on day 0. The playbook's advice to time five recent merged PRs was impossible because none exist, so I based my nudge threshold on how long the unanswered PRs had waited and set it at 55 days. The monitor's run on #223 drafted "No nudge yet. This is a wait note, because the 55-day threshold isn't met" and said the threshold arrives on 2026-12-08, so I posted nothing and the draft stayed in a local file. My first attempt at the numbers returned zero PRs, because I asked `gh pr list` for a field it does not support and my script swallowed the error; I fixed the query and the totals then matched the PR numbers on GitHub (they reach #288).
 
 ---
 
@@ -204,6 +200,10 @@ Wrote the plan and posted it as a comment on the issue. Cloned the repo on my Wi
 
 Opened PR #223. pr-precheck rejected my first draft because my only commit had the wrong message (`Unit 3: ...` instead of the `fix(api): ...` form `docs/CONTRIBUTING.md` requires); I amended it and force-pushed to my fork with `--force-with-lease` before opening the PR. When I opened the PR I pasted the title but not the description, so it showed the blank template for about a minute; I replaced it with the filled-in description straight away.
 
+**2026-11-29**
+
+Set up the rest of my toolkit around the open PR: the voice guard (a global hook), a `CLAUDE.local.md` memory file, the ship-gate with a manifest, and the PR monitor with a playbook. The ship-gate said `PASS` on my branch and the monitor said to wait, because #223 has had no reply in 47 days and my nudge threshold is 55. Nothing needed to change in the code or the PR. The wrong turns were all setup problems: a hook test that the permission system stopped before the hook ran, `claude` not being found by a Python script on Windows, and a `gh pr list` query that returned nothing because I asked for a field it does not support.
+
 **Toolkit**
 
 - Tool: Claude Code for the build (it drafted the code, tests and description; I read the diff), with plan-check and pr-precheck gating the plan and the PR.
@@ -222,15 +222,16 @@ Opened PR #223. pr-precheck rejected my first draft because my only commit had t
 **Maintainer Feedback:**
 
 - 2026-11-22: none yet. The PR has no comments and no reviews. All five CI jobs ran and passed.
+- 2026-11-29: still none: no comment or review from anyone, 47 days since I opened it. The PR monitor's run said to wait, since my own threshold for one nudge is 55 days (2026-12-08), so I have posted nothing.
 
 **Status:** Awaiting review.
 
 **Toolkit**
 
-- Tool: pr-precheck (unit 4), run on my branch's diff, my `plan.md`, my draft description and my test evidence.
-- What it produced: `reject` on my first draft (one required check: the commit message ignored the contributing guide's Conventional Commits rule), then `accept` after I amended the commit.
-- Difficulties: it could not read the issue thread because `gh` was not set up then, so it called the plan-comment link and my claims about the other PRs "unverified"; I checked those myself.
-- What changed: nothing in the skill after the graded eval run (it agreed with gold on all 20); the fix was to my commit.
+- Tool: pr-precheck (unit 4), run on my branch's diff, my `plan.md`, my draft description and my test evidence, and then the ship-gate (unit 7), which runs the repo's own checks and then pr-precheck again.
+- What it produced: pr-precheck gave `reject` on my first draft (one required check: the commit message ignored the contributing guide's Conventional Commits rule), then `accept` after I amended the commit. The ship-gate later gave `PASS` on 2026-11-29 (four repo checks ok, seven pr-precheck checks pass), and it noted that three other PRs target the same issue.
+- Difficulties: pr-precheck could not read the issue thread at first because `gh` was not set up, and the ship-gate first stopped with "the claude CLI is not on PATH" on my Windows machine. I ran the ship-gate after the PR was already open, so it confirmed the PR rather than gating it.
+- What changed: nothing in either tool after its graded run; the fix was to my commit, and I used a launcher script to get past the Windows path problem.
 
 ---
 
