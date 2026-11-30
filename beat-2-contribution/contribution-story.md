@@ -7,6 +7,8 @@ the repository is not read. **Keep every section header below under its exact na
 format criteria grade exactly that. Your course repo link is the whole submission: no tool
 files and no evidence uploads are part of Assignment 5.
 
+*AI use: I drafted this story with Claude (Anthropic's AI assistant) from my own project record, and I reviewed it before submitting. Claude also helped me run the commands, write the fix and tests, and draft the pull request description, as that description says. The outputs, dates, links and tool results quoted here are real and come from my own work.*
+
 **Contribution Number:** 1
 **Student:** Adrian Olmos
 **GitHub Username:** AdrianOlm1
